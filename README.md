@@ -1,5 +1,5 @@
 <div align="center">
-<h2><font> </font></center> <br> <center>SemTalk: Holistic Co-speech Motion Generation with Frame-level Semantic Emphasis</h2>
+<h1>SemTalk: Holistic Co-speech Motion Generation with Frame-level Semantic Emphasis</h1>
 
 [Xiangyue Zhang\*](https://xiangyue-zhang.github.io/), [Jianfang Li\*](https://github.com/Xiangyue-Zhang/SemTalk), [Jiaxu Zhang](https://kebii.github.io/), [Ziqiang Dang](https://github.com/Xiangyue-Zhang/SemTalk), [Jianqiang Ren](https://github.com/JianqiangRen), [Liefeng Bo](https://scholar.google.com/citations?user=FJwtMf0AAAAJ&hl=en), [Zhigang Tu†](http://tuzhigang.cn/)
 
@@ -9,7 +9,9 @@
 
 <a href='https://arxiv.org/abs/2412.16563'><img src='https://img.shields.io/badge/ArXiv-2412.16563-red'></a> <a href='https://huggingface.co/papers/2412.16563'><img src='https://img.shields.io/badge/Hugging_Face-Paper-yellow'></a> <a href='https://xiangyuezhang.com/SemTalk/'><img src='https://img.shields.io/badge/Project-Page-purple'></a> <a href='https://huggingface.co/X-Zhang/SemTalk'><img src='https://img.shields.io/badge/%F0%9F%A4%97-Model_Weights-yellow'></a> <a href='https://huggingface.co/datasets/X-Zhang/SemTalk-Inference-Data'><img src='https://img.shields.io/badge/%F0%9F%A4%97-Inference_Data-yellow'></a>
 
-<p><strong>Official implementation and checkpoints for semantic-aware holistic co-speech gesture generation.</strong></p>
+<p>SemTalk learns rhythmic base motion and sparse semantic motion for holistic co-speech gesture generation, then combines them frame by frame.</p>
+
+<p><a href="https://openaccess.thecvf.com/content/ICCV2025/html/Zhang_SemTalk_Holistic_Co-speech_Motion_Generation_with_Frame-level_Semantic_Emphasis_ICCV_2025_paper.html">ICCV 2025 paper</a> · <a href="#-inference-data">Compare on BEAT2 using released predictions</a></p>
 
 <p><sub>Keywords: co-speech gesture generation, co-speech motion generation, speech-driven motion generation, semantic gestures, BEAT2, and SMPL-X.</sub></p>
 
@@ -20,21 +22,29 @@
 # 📣 Updates
 
 - **[2026.07.27]** 🔥 Added the 25-speaker BEAT2 release: all five motion
-  representation models, Base and Sparse checkpoints, paired inference NPZ
+  representation models, Base and Sparse checkpoints, test prediction NPZ
   files, metrics, and a separate training workflow.
 - **[2025.09.11]** 🔥 Release: - [✔] Inference code - [✔] Training code
 
 # 💖 Inference Data
 
-The two releases use different training protocols and are provided separately:
+Choose the protocol used by the method you are comparing. Both releases provide test predictions, so you can run a comparison without training SemTalk.
 
-- **Speaker 2 (paper protocol):** download the original test `.npz` files from
-  [Hugging Face](https://huggingface.co/datasets/X-Zhang/SemTalk-Inference-Data/resolve/main/SemTalk_testnpz.zip)
-  or [Google Drive](https://drive.google.com/file/d/1hm812R7QOIoLK9mxbDIKqNGF8xEuRzf9/view?usp=sharing).
-- **All Speakers (25 English BEAT2 speakers):** download the paired test
-  `.npz` files from
-  [Hugging Face](https://huggingface.co/datasets/X-Zhang/SemTalk-Inference-Data/resolve/main/SemTalk_all_speakers_results_npz_25spk.zip)
-  or [Google Drive](https://drive.google.com/file/d/1mZF-oRygHMjUpx7lsmTPkjzfLgL_yS0V/view?usp=sharing).
+| BEAT2 protocol | Prediction / GT pairs | Download |
+| --- | ---: | --- |
+| Speaker 2 (ICCV paper, Table 1) | 15 | [Predictions and ground truth](https://huggingface.co/datasets/X-Zhang/SemTalk-Inference-Data/resolve/main/SemTalk_speaker2_predictions_and_gt.zip) |
+| 25 English speakers (July 2026 checkpoint) | 265 | [Predictions and ground truth](https://huggingface.co/datasets/X-Zhang/SemTalk-Inference-Data/resolve/main/SemTalk_all_speakers_results_npz_25spk.zip) · [Drive mirror](https://drive.google.com/file/d/1mZF-oRygHMjUpx7lsmTPkjzfLgL_yS0V/view?usp=sharing) |
+
+Each paired ZIP includes `res_<clip_id>.npz` (SemTalk prediction) and `gt_<clip_id>.npz` (corresponding BEAT2 ground truth) at 30 fps. The [clip-matching script](scripts/match_beat2_predictions.py) lists both paths without extracting the ZIP. Pass another method's `res_<clip_id>.npz` directory to check for missing, extra or duplicate IDs before comparing.
+
+```shell
+python scripts/match_beat2_predictions.py SemTalk_speaker2_predictions_and_gt.zip
+python scripts/match_beat2_predictions.py SemTalk_all_speakers_results_npz_25spk.zip --compare path/to/other/predictions
+```
+
+The original Speaker 2 [prediction-only ZIP](https://huggingface.co/datasets/X-Zhang/SemTalk-Inference-Data/resolve/main/SemTalk_testnpz.zip) ([Drive mirror](https://drive.google.com/file/d/1hm812R7QOIoLK9mxbDIKqNGF8xEuRzf9/view?usp=sharing)) contains the same 15 predictions and zero ground-truth files. If you already have both original ZIPs, pass `SemTalk_testnpz.zip --ground-truth-archive SemTalk_all_speakers_results_npz_25spk.zip` to the script to recover the 15 pairs.
+
+Use the same split, representation and evaluator for both methods. The raw FGD values are 0.4278 for Speaker 2 and 0.3556 for the released 25-speaker checkpoint. The table below reports FGD in units of 10<sup>−1</sup>.
 
 # 📊 Results
 
@@ -289,7 +299,7 @@ Thanks to [EMAGE](https://github.com/PantoMatrix/PantoMatrix/tree/main/scripts/E
 
 # 📖 Citation
 
-If you find our code or paper helps, please consider citing:
+SemTalk was published in ICCV 2025, pp. 13761–13771. The official proceedings DOI is [10.1109/ICCV51701.2025.01277](https://doi.org/10.1109/ICCV51701.2025.01277).
 
 ```bibtex
 @inproceedings{zhang2025semtalk,
@@ -297,6 +307,26 @@ If you find our code or paper helps, please consider citing:
   author={Zhang, Xiangyue and Li, Jianfang and Zhang, Jiaxu and Dang, Ziqiang and Ren, Jianqiang and Bo, Liefeng and Tu, Zhigang},
   booktitle={Proceedings of the IEEE/CVF International Conference on Computer Vision},
   pages={13761--13771},
+  doi={10.1109/ICCV51701.2025.01277},
   year={2025}
 }
 ```
+
+# Positioning and Related Work
+
+SemTalk asks when a speech-driven gesture should convey meaning. A learned
+frame-level score combines rhythm-aligned base motion and sparse semantic
+motion. [GestureLSM](https://openaccess.thecvf.com/content/ICCV2025/html/Liu_GestureLSM_Latent_Shortcut_based_Co-Speech_Gesture_Generation_with_Spatial-Temporal_Modeling_ICCV_2025_paper.html), also published at ICCV 2025, models
+interactions across body regions and uses latent shortcuts for fast
+flow-matching inference. [EMAGE](https://arxiv.org/abs/2401.00374) jointly
+learns gesture generation and masked motion reconstruction.
+[SemGes](https://arxiv.org/abs/2507.19359) models semantic coherence and
+relevance between speech and gesture.
+
+[SemConFlow, Table 1](https://pure.mpg.de/rest/items/item_3716550_2/component/file_3739527/content) independently compares SemTalk and
+GestureLSM on 25-speaker BEAT2 and 4-speaker SHOW. Its Figure 4 compares
+motion for speech cues including self-reference and negation. To use the
+official SemTalk releases in a new comparison, choose the matching
+[BEAT2 prediction set](#-inference-data) and record the checkpoint and
+metric scale. The [25-speaker metrics](results/all_speakers/best_run.json)
+identify the released Sparse checkpoint.
