@@ -1,3 +1,16 @@
+"""Stage 2 trainer: Sparse Motion Generation (`semtalk_sparse`).
+
+Requires BEAT2-style frame-level semantic annotations (`sem_mean`, used to
+supervise the semantic gate and weight all sparse motion losses), aligned
+word tokens (`TextGrid` + `vocab.pkl`), CLIP text/emotion features, and a
+trained Stage 1 Base checkpoint (`base_ckpt`).
+
+When adapting or comparing SemTalk on datasets/tasks WITHOUT frame-level
+semantic labels, skip Stage 2 and use Stage 1 Base Motion Generation
+(`semtalk_base_trainer.py` / `models/semtalk.py::semtalk_base`) directly for
+both training and evaluation. See `AGENTS.md` and `README.md`.
+"""
+
 import train
 import os
 import time

@@ -1,3 +1,8 @@
+# Stage 2: Sparse Motion Generation (BEAT2 / datasets WITH frame-level semantic labels).
+# Requires `sem_mean` (from BEAT2 `sem/*.txt`), word alignments (`TextGrid` + `vocab.pkl`),
+# CLIP sentence/emotion embeddings, and a trained Stage 1 `base_ckpt`.
+# If adapting SemTalk to a dataset or task WITHOUT frame-level semantic labels, skip Stage 2
+# and train/evaluate Stage 1 (`Base Motion Generation`, `semtalk_base`) directly. See `AGENTS.md` and `README.md`.
 is_train: True
 ddp: False
 gpus: [0]

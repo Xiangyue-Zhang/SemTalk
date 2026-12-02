@@ -11,7 +11,7 @@
 
 <p>SemTalk learns rhythmic base motion and sparse semantic motion for holistic co-speech gesture generation, then combines them frame by frame.</p>
 
-<p><a href="https://openaccess.thecvf.com/content/ICCV2025/html/Zhang_SemTalk_Holistic_Co-speech_Motion_Generation_with_Frame-level_Semantic_Emphasis_ICCV_2025_paper.html">ICCV 2025 paper</a> · <a href="#-inference-data">Compare on BEAT2 using released predictions</a></p>
+<p><a href="https://openaccess.thecvf.com/content/ICCV2025/html/Zhang_SemTalk_Holistic_Co-speech_Motion_Generation_with_Frame-level_Semantic_Emphasis_ICCV_2025_paper.html">ICCV 2025 paper</a> · <a href="#-inference-data">Compare on BEAT2 using released predictions</a> · <a href="#adapting-semtalk-to-other-datasets-or-tasks-base-only-protocol">Adapt to other datasets (Base-only)</a></p>
 
 <p><sub>Keywords: co-speech gesture generation, co-speech motion generation, speech-driven motion generation, semantic gestures, BEAT2, and SMPL-X.</sub></p>
 
@@ -252,9 +252,9 @@ python train.py --config configs/semtalk_base.yaml
 
 **Notice**: Once you have obtained the optimal base motion generation weights, please update the path field to `base_ckpt` in `configs/semtalk_sparse.yaml`.
 
-###
-
 ### Stage2: Sparse Motion Generation
+
+> **Note (Other Datasets / Tasks without Semantic Labels):** Stage 2 requires BEAT2-style frame-level semantic annotations (`sem/*.txt` -> `sem_mean`), word alignments (`TextGrid` + `vocab.pkl`), and CLIP text/emotion features. If you are adapting or comparing SemTalk on a dataset or task **without** frame-level semantic labels, **skip Stage 2 and train/evaluate Stage 1 (`Base Motion Generation`) directly** -- see [Adapting SemTalk to Other Datasets or Tasks](#adapting-semtalk-to-other-datasets-or-tasks-base-only-protocol) and [`AGENTS.md`](AGENTS.md).
 
 ```shell
 python train.py --config configs/semtalk_sparse.yaml
@@ -276,10 +276,22 @@ you can put your inference wav format aduio on `./demo` path, for example, you c
 python train.py --config configs/semtalk_sparse.yaml --inference --audio_infer_path ./demo/2_scott_0_1_1.wav
 ```
 
+## Adapting SemTalk to Other Datasets or Tasks (Base-Only Protocol)
+
+If you are comparing against SemTalk on a dataset or task that does **not** provide frame-level semantic gesture annotations (such as ZeroEGGS, TED, Trinity, or custom speech-to-motion benchmarks), **only Stage 1 (`Base Motion Generation`) is required** -- you do **not** need to run Stage 2 (`Sparse Motion Generation`):
+
+- **Why Stage 2 is omitted without semantic labels:** `semtalk_sparse_trainer.py` supervises the semantic gate and weights all Stage 2 sparse reconstruction/classification losses using BEAT2 frame-level semantic labels (`sem_mean`, derived from `sem/*.txt`), together with `TextGrid`/`vocab.pkl` word alignments and CLIP text/emotion embeddings. Without ground-truth frame-level semantic annotations, Stage 2 cannot be trained natively (and passing placeholder zero labels collapses the gate and sparse losses).
+- **Stage 1 (`Base Motion Generation`) is the complete SemTalk pipeline without semantic labels:** `models/semtalk.py::semtalk_base` predicts all four body streams (**face**, **upper body**, **hands**, **lower body**) plus **global root motion** using only audio (`beat` onset/amplitude + `hubert`), masked seed poses (`pre_frames=4`), and speaker IDs (`in_id`). It does not require `sem_mean`, transcripts, or emotion annotations.
+- **Recommended workflow:**
+  1. Train (or adapt) the five motion representation models (`cnn_vqvae_{face,hands,upper,lower}_30.yaml` and `cnn_vqvae_lower_foot_30.yaml`) for your target dataset.
+  2. Train and evaluate Stage 1 (`semtalk_base` via `semtalk_base_trainer.py` / `configs/semtalk_base.yaml`; resize the speaker embedding in `models/semtalk.py::semtalk_base` if your dataset has >25 speakers). Run testing and inference directly from the Stage 1 Base checkpoint rather than `configs/semtalk_sparse.yaml`.
+- **Usage & Automation:** On datasets without frame-level semantic annotations, Stage 1 Base Motion Generation serves directly as the standard SemTalk baseline. Automated coding agents can also follow [`AGENTS.md`](AGENTS.md).
+
 # 🗂️ Repository Layout
 
 If you are opening the codebase for the first time, these folders are the important ones:
 
+- `AGENTS.md`: baseline reproduction and custom-dataset adaptation guide (Stage 1 Base-only vs. Stage 2 Sparse)
 - `configs/`: experiment and path configuration
 - `dataloaders/`: dataset preprocessing and dataset loading
 - `models/`: RVQ-VAE and SemTalk model definitions
